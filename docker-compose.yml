@@ -1,0 +1,42 @@
+services:
+
+  vllm:
+    init: true
+    container_name: vllm
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: vllm-openai
+      args:
+        VLLM_USE_PRECOMPILED: 1
+        RUN_WHEEL_CHECK: "false"
+        torch_cuda_arch_list: "12.0"
+        max_jobs: 4
+    image: "vllm"
+    entrypoint: ["vllm", "serve"]
+    command:
+      [
+        "NeoChen1024/llama-joycaption-beta-one-hf-llava-FP8-Dynamic",
+        "--async-scheduling",
+        "--tensor-parallel-size", "1",
+        "--mm-encoder-tp-mode", "data",
+        "--limit-mm-per-prompt.video", "0",
+        "--max-model-len", "8192",
+        "--gpu-memory-utilization", "0.85"
+      ]
+    network_mode: "host"
+    ports:
+      - "8000:8000"
+    volumes:
+      - "./data:/data"
+    environment:
+      - CLI_ARGS=--use-pytorch-cross-attention
+    security_opt:
+      - "label=type:nvidia_container_t"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['0']
+              capabilities: [gpu]
