@@ -22,17 +22,25 @@ services:
         #"--cpu-offload-gb", "8", # Qwen3-VL-30B-A3B models require some offloading
         # "cyankiwi/Qwen3-VL-30B-A3B-Thinking-AWQ-4bit", # use this one
         "OptimizeLLM/Qwen3-VL-30B-A3B-Thinking-NVFP4", # or this one
+        #"Sehyo/Qwen3.5-35B-A3B-NVFP4", # this one refuses on some NSFW :(
+        #"Jackrong/Qwen3.5-9B-Claude-4.6-Opus-Reasoning-Distilled-v2",
         #"txn545/Qwen3.5-27B-NVFP4",
         "--async-scheduling",
         "--tensor-parallel-size", "1",
         "--mm-encoder-tp-mode", "data",
         "--limit-mm-per-prompt.video", "0",
-        "--max-model-len", "8192", # Thinking model needs more context
         #"--max-model-len", "4096",
-        "--gpu-memory-utilization", "0.95",
+        "--gpu-memory-utilization", "0.9",
         #"--enforce-eager",
-        "--max-num-seqs", "4",
         "--trust_remote_code",
+        # Performance tuning:
+        "-O3", # was unset
+        "--max-num-seqs", "128", # was 4, gemini suggest 128 or 256
+        "--max-model-len", "8192", # Thinking model needs more context
+        "--max-num-batched-tokens", "8192", # was unset, gemini suggest 8192 or 16384, 'to match or exceed max-model-len'
+        # "--num-scheduler-steps", "10", # was unset, gemini suggest 10 or 15
+        # "--enable-chunked-prefill", # was unset
+        "--kv-cache-dtype", "fp8", # was unset
       ]
     network_mode: "host"
     #ports:
