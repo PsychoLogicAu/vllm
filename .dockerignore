@@ -33,3 +33,5 @@ share/python-wheels/
 *.egg
 MANIFEST
 rust/target/
+
+data/

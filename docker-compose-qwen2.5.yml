@@ -1,0 +1,44 @@
+services:
+
+  vllm:
+    init: true
+    container_name: vllm
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: vllm-openai
+      args:
+        RUN_WHEEL_CHECK: "false"
+        torch_cuda_arch_list: "12.0" # Keeps alignment with your environment
+        max_jobs: 2
+        nvcc_threads: 1
+    image: "vllm"
+    entrypoint: ["vllm", "serve"]
+    command:
+      [
+       "Qwen/Qwen2.5-7B-Instruct",
+       "--trust_remote_code",
+       "--max-model-len", "32768",
+       "-O3", 
+      ]
+
+    network_mode: "host"
+    volumes:
+      - "./data:/data"
+    environment:
+      MAX_JOBS: 4
+      CMAKE_BUILD_PARALLEL_LEVEL: 1
+      MAKEFLAGS: "-j4"
+      BUILD_PARALLEL_LEVEL: 4
+      PIP_BUILD_PARALLEL: 0
+      CLI_ARGS: "--use-pytorch-cross-attention"
+      HF_HOME: "/data/.cache/huggingface"
+    security_opt:
+      - "label=type:nvidia_container_t"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['0']
+              capabilities: [gpu]

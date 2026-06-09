@@ -1,0 +1,24 @@
+model: "sakamakismile/KAT-Coder-V2.5-Dev-NVFP4"
+args:
+  # Architecture & Speculative Decoding Configurations
+  - ["--tensor-parallel-size", "1"]
+  # Tooling & Agent Parsers for Hermes Compatibility
+  - ["--tool-call-parser", "qwen3_xml"]
+  - ["--reasoning-parser", "qwen3"]
+  - ["--enable-auto-tool-choice"]
+  # Context and Scheduling Overrides
+  - ["--max-model-len", "262144"]
+  - ["--max-num-seqs", "2"]
+  - ["--async-scheduling"]
+  # Memory Management
+  - ["--gpu-memory-utilization", "0.95"]
+  - ["--kv-cache-dtype", "fp8"]
+  - ["--kv-offloading-backend", "native"]
+  - ["--kv-offloading-size", "16"]
+  - ["--enable-prefix-caching"]
+  # Multimodal handling (Retained but disabled per your spec)
+  - ["--language-model-only"]
+  - ["--mm-encoder-tp-mode", "data"]
+  - ["--limit-mm-per-prompt.video", "0"]
+  # Performance tuning flags
+  - ["-O3"]
